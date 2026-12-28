@@ -120,21 +120,43 @@ export function movement(a, b, pairs, { slack = 3, tries = 260, least = 14 } = {
   return best.length >= least && best.length > n * 0.2 ? { H, inliers: best.map((k) => pairs[k]) } : null;
 }
 
+/** The displacement most neighbours agree on, those close by counting most. `e` holds [dx, dy, distance]. Null when they do not agree. */
+function agree(e, soft, least) {
+  let best = null, most = 0;
+  const pull = e.map(([, , r]) => Math.exp(-((r / soft) ** 2)));
+  for (const [x, y] of e) {
+    let n = 0, w = 0, sx = 0, sy = 0;
+    e.forEach(([p, q], k) => { if ((p - x) ** 2 + (q - y) ** 2 < 16) { n++; w += pull[k]; sx += p * pull[k]; sy += q * pull[k]; } });
+    if (n >= least && w > most) { most = w; best = { x: sx / w, y: sy / w, n, w }; }
+  }
+  return best;
+}
+
 /**
  * Things nearer than the wall slide past it when the camera moves sideways, so
  * one movement cannot be right for everything. This looks at how the points
  * close to one spot really moved, and says how far off the spot is.
  */
 export function nudge(a, b, pairs, H, x, y, { reach = 46, most = 26 } = {}) {
-  const dx = [], dy = [];
+  const e = [];
   for (const [i, j] of pairs) {
-    if (Math.abs(a.x[i] - x) > reach || Math.abs(a.y[i] - y) > reach) continue;
+    const r = Math.hypot(a.x[i] - x, a.y[i] - y); if (r > reach) continue;
     const [px, py] = move(H, a.x[i], a.y[i]), ex = b.x[j] - px, ey = b.y[j] - py;
-    if (Math.abs(ex) < most && Math.abs(ey) < most) { dx.push(ex); dy.push(ey); }
+    if (Math.abs(ex) < most && Math.abs(ey) < most) e.push([ex, ey, r]);
   }
-  if (dx.length < 5) return [0, 0];
-  const mid = (v) => { v.sort((p, q) => p - q); return v[v.length >> 1]; };
-  // trust it only when the neighbours agree with each other
-  const mx = mid([...dx]), my = mid([...dy]), close = dx.filter((v, k) => Math.hypot(v - mx, dy[k] - my) < 3).length;
-  return close >= 5 && close > dx.length * 0.5 ? [mx, my] : [0, 0];
+  const d = agree(e, reach * 0.55, 4); return d ? [d.x, d.y] : [0, 0];
+}
+
+/** The part of a picture's points that lies around one spot. */
+export function around(a, x, y, reach) {
+  const pick = []; for (let i = 0; i < a.n; i++) if (Math.hypot(a.x[i] - x, a.y[i] - y) < reach) pick.push(i);
+  const bits = new Int32Array(pick.length * 8); pick.forEach((i, k) => bits.set(a.bits.subarray(i * 8, i * 8 + 8), k * 8));
+  return { n: pick.length, x: Float32Array.from(pick, (i) => a.x[i]), y: Float32Array.from(pick, (i) => a.y[i]), bits, w: a.w, h: a.h, cx: x, cy: y, reach };
+}
+
+/** Finds what lies around one spot again in picture b, near (X, Y). `turn` says how the first picture is stretched there. Gives { x, y, n } or null. */
+export function again(part, b, X, Y, [p, q, r, s], near) {
+  const guess = [p, q, X - p * part.cx - q * part.cy, r, s, Y - r * part.cx - s * part.cy, 0, 0, 1];
+  const e = pairUp(part, b, { guess, near, ratio: 0.86 }).map(([i, j]) => { const [u, v] = move(guess, part.x[i], part.y[i]); return [b.x[j] - u, b.y[j] - v, Math.hypot(part.x[i] - part.cx, part.y[i] - part.cy)]; });
+  const d = agree(e, part.reach * 0.6, 5); return d && { x: X + d.x, y: Y + d.y, n: d.n, w: d.w };
 }

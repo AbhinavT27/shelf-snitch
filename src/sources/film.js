@@ -55,9 +55,9 @@ export class Film {
     if (!this.tracker || !this.sees || !this.fit) return null;
     if (!this.places.has(id)) {
       const k = this.k[t.view], [a, b, c, d] = t.box.map((n) => n * k), p = this.tracker.where(id, t.view, (a + c) / 2, (b + d) / 2);
-      this.places.set(id, p && [p[0], p[1], c - a, d - b]);
+      this.places.set(id, p && [p[0], p[1], c - a, d - b, p[2]]);
     }
-    const p = this.places.get(id); if (!p) return null;
+    const p = this.places.get(id); if (!p?.[4]) return null; // better no label than one on the wrong thing
     const { s, x, y } = this.fit, z = this.w / WIDTH * s; return { x: x + p[0] * z, y: y + p[1] * z, w: p[2] * z, h: p[3] * z };
   }
   side(t, id) {

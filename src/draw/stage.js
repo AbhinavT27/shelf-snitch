@@ -71,9 +71,17 @@ export class Stage {
       l.far = far; if (all || far < 0.34) l.open = true;
       up.push(l);
     });
-    // Too many punchlines at once is a mess: the ones furthest out fold up.
-    const most = Math.max(2, Math.min(5, Math.round(free.w * free.h / 190000)));
-    if (!all) [...up].filter((l) => l.open).sort((a, b) => a.far - b.far).slice(most).forEach((l) => { l.open = false; });
+    // Too many punchlines at once is a mess: the ones furthest out fold up. So
+    // do those that would lie on top of one that is nearer. The one that was pressed stays.
+    if (!all) {
+      const most = Math.max(2, Math.min(5, Math.round(free.w * free.h / 210000))), kept = [], near = (l) => (l.id === this.lit ? -1 : l.far - (l.wasOpen ? 0.06 : 0)), box = (l) => [l.spot.x - l.made.w / 2, l.spot.y + Math.min(l.spot.h * 0.22, 70) - l.made.h * 0.35];
+      for (const l of [...up].sort((a, b) => near(a) - near(b))) {
+        if (l.id === this.lit) l.open = true; if (!l.open) continue;
+        const [x, y] = box(l), clash = kept.some((o) => { const [p, q] = box(o), w = Math.min(x + l.made.w, p + o.made.w) - Math.max(x, p), h = Math.min(y + l.made.h, q + o.made.h) - Math.max(y, q); return w > 0 && h > 0 && w * h > 0.3 * Math.min(l.made.w * l.made.h, o.made.w * o.made.h); });
+        if (kept.length >= most || clash) l.open = false; else kept.push(l);
+      }
+      for (const l of up) l.wasOpen = l.open;
+    }
     for (const l of up) {
       const goal = l.open ? l.made.letters : l.made.namedLetters, before = Math.floor(l.shown);
       l.shown = l.shown < goal ? Math.min(goal, l.shown + dt / PER_LETTER) : Math.max(goal, l.shown - dt / PER_LETTER * 3);
@@ -82,7 +90,7 @@ export class Stage {
       l.bw = opened ? l.made.w : l.made.headW; l.bh = opened ? l.made.h : l.made.headH;
     }
     this.settle(up, free, taken, dt);
-    for (const l of up.sort((a, b) => b.far - a.far)) this.stick(l);
+    for (const l of up.sort((a, b) => (a.id === this.lit) - (b.id === this.lit) || b.far - a.far)) this.stick(l);
     this.up = up;
   }
 

@@ -46,12 +46,19 @@ function wrap(g, text, most) {
   for (const w of text.split(' ')) { const next = line ? `${line} ${w}` : w; if (line && g.measureText(next).width > most) { lines.push(line); line = w; } else line = next; }
   return [...lines, line];
 }
+/** The same number of lines, but about as long as each other, so no word is left alone at the end. */
+function even(g, text, most) {
+  const n = wrap(g, text, most).length; let least = 0, enough = most;
+  while (enough - least > 4) { const m = (least + enough) / 2, l = wrap(g, text, m); if (l.length <= n && l.every((s) => g.measureText(s).width <= m)) enough = m; else least = m; }
+  return wrap(g, text, enough);
+}
 
 /** A 1080 by 1350 picture: the verdict, and the room with its labels. */
 export async function card(result, views) {
   await document.fonts.load('800 40px Rubik'); const W = 1080, H = 1350, c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
   g.fillStyle = '#ffd21f'; g.fillRect(0, 0, W, H); g.fillStyle = '#17181a'; g.textBaseline = 'alphabetic';
   let size = 84, lines; do { size -= 4; g.font = `800 ${size}px Rubik, sans-serif`; if ('letterSpacing' in g) g.letterSpacing = `${-size * 0.03}px`; lines = wrap(g, result.verdict, W - 112); } while (lines.length * size * 1.02 > 330 && size > 40);
+  lines = even(g, result.verdict, W - 112);
   lines.forEach((l, i) => g.fillText(l, 56, 62 + size * 0.8 + i * size * 1.02));
   if ('letterSpacing' in g) g.letterSpacing = '0px';
   const top = Math.round(62 + lines.length * size * 1.02 + 34), w = W, h = H - top - 104, part = best(views, result.things, w / h);

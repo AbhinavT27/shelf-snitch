@@ -85,15 +85,16 @@ It is told to go after stuff and habits, never people, and to leave alone anythi
 
 1. While you pan, the page finds a few hundred small corners in every frame and matches them with the frame before. When a third to a half of the view is new and the picture is sharp, that frame is kept.
 2. Opus 5.6 gets the kept pictures and answers with a box, a label and a roast for each thing. Labels go up while it is still writing.
-3. From then on every camera frame is compared with the kept pictures. That tells the page where each one lies in front of the camera now, and so where each label belongs. Nearby things shift more than the wall behind them, so each label also follows the corners right next to it.
+3. From then on every camera frame is compared with the kept pictures. That tells the page where each one lies in front of the camera now, and so where each label belongs. Nearby things slide past the wall behind them when you walk, so each label also follows the corners right around its own thing, and remembers how that thing looked a moment ago. When it isn't sure any more, the label goes away until it is.
 
-There is no tracking library. The corner finder, the matching and the geometry are in [src/track](src/track), about 400 lines of plain JavaScript.
+There is no tracking library. The corner finder, the matching and the geometry are in [src/track](src/track), about 470 lines of plain JavaScript.
 
-It works best in a lit room with some stuff in it, which is the idea. It loses its way on bare walls and in fast swings, and picks the labels up again when it recognises something. If you walk far from where you filmed, labels drift.
+It works best in a lit room with some stuff in it, which is the idea. Labels go away on bare walls, in fast swings and when you look at a thing from the other side, and come back when it recognises something. Now and then one sits next to its thing instead of on it.
 
 ## What has been tested
 
-- `npm test` runs 42 checks. A pretend camera pans across a real photo of a room by hand, tremor and grain included: labels land within half a pixel of the right spot on a 384 pixel wide picture. The rest covers the local server, how the key is kept, the request to Claude with its error messages, and the sample room.
+- `npm test` runs 44 checks. A pretend camera pans across a real photo of a room by hand, tremor and grain included: labels land within half a pixel of the right spot on a 384 pixel wide picture. The rest covers the local server, how the key is kept, the request to Claude with its error messages, and the sample room.
+- Label tracking was also measured on two real videos, filmed by hand while walking around desks, from the [TUM RGB-D dataset](https://cvg.cit.tum.de/data/datasets/rgbd-dataset), which come with the true camera positions. Of the labels on screen, 96% and 85% were within 5% of the picture's width of the right spot, and half were within 1.5%.
 - Filming, a phone video, photos, live labels, the report and recording were run in Chromium with a video standing in for the camera and a stand-in for the Claude API.
 - It has **not** been run with a real key or a real webcam yet. The jokes in the sample room were written by Claude while this project was being built, so your own room may read differently.
 - It was tested on Linux. It should work the same on a Mac or Windows, but nobody has checked yet.

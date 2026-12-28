@@ -82,6 +82,25 @@ test('things in front move more than the wall, and their labels go with them', (
   assert.ok(Math.abs(mug[0] - 9) < 2.5, `the mug moved ${mug[0]} instead of 9`); assert.ok(Math.abs(wall[0]) < 1.5);
 });
 
+// walking sideways: a box close by slides past the room behind it
+const [BW, BH] = [96, 84], patch = shoot({ yaw: -0.95, pitch: -0.3, fov: 40 });
+function walk(i, box = true) {
+  const g = shoot({ yaw: -0.2 + i * 0.004, noise: 3, seed: i + 1 }), left = Math.round(230 - i * 2.4), top = 96;
+  if (box) for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) { const X = left + x; if (X >= 0 && X < W) g[(top + y) * W + X] = patch[(60 + y) * W + 140 + x]; }
+  return { f: find(g, W, H), x: left + BW / 2, y: top + BH / 2 };
+}
+test('when the camera walks, a label stays on the box in front, not on the wall behind it', () => {
+  const start = walk(0), t = new Tracker([start.f]), errors = []; let hidden = 0;
+  for (let i = 0; i < 70; i++) { const now = walk(i); assert.ok(t.frame(now.f)); const p = t.where(0, 0, start.x, start.y); if (!p?.[2]) hidden++; else errors.push(Math.hypot(p[0] - now.x, p[1] - now.y)); }
+  errors.sort((a, b) => a - b); assert.ok(hidden < 7 && errors[errors.length * 0.95 | 0] < 4, `hidden in ${hidden} frames, ${errors.at(-1).toFixed(1)} px off at worst`);
+});
+
+test('a label whose thing is gone admits it', () => {
+  const start = walk(0), t = new Tracker([start.f, see({ yaw: 0.05 })]); t.frame(start.f); assert.equal(t.where(0, 0, start.x, start.y)[2], true);
+  let sure = true; for (let i = 1; i < 60; i++) { t.frame(see({ yaw: -0.2 + i * 0.008 })); sure = t.where(0, 0, start.x, start.y)?.[2] ?? false; }
+  assert.equal(sure, false);
+});
+
 test('asks for light, a slower hand, or some actual stuff', () => {
   const offer = (s, g) => s.offer(find(g, W, H), sharpness(g, W, H), brightness(g));
   assert.equal(offer(new Scout(), shoot({ yaw: 0, light: 0.1 })).hint, 'dark');

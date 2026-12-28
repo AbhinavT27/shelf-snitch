@@ -1,0 +1,26 @@
+{
+  "picture": { "url": "sample/room.jpg", "width": 3840, "height": 1666, "lens": 1250 },
+  "answer": {
+    "status": "ok",
+    "person_in_view": false,
+    "things": [
+      { "view": 0, "box": [588, 1050, 998, 1374], "thing": "EXERCISE BALL", "tape": "MINT CONDITION.", "roast": "Look at the shine on it. You don't get a shine like that by using it.", "habit": "Buying the equipment and calling it a workout", "guilt": 1 },
+      { "view": 0, "box": [282, 1192, 430, 1337], "thing": "1,000 PLACES BOOK", "tape": "THE FLOOR ISN'T ONE.", "roast": "The book is called 1,000 Places to See Before You Die. I'd start with the floor. I hear it's lovely.", "habit": "Planning trips abroad from a room with no way out", "guilt": 2 },
+      { "view": 0, "box": [500, 1250, 605, 1307], "thing": "FENG SHUI BOOK", "tape": "FOUND UNDER A PILE.", "roast": "A book about letting energy flow through a room, wedged under a stack of magazines and a greeting card. The energy has asked for directions.", "habit": "Reading about tidying instead of tidying", "guilt": 2 },
+      { "view": 0, "box": [1130, 900, 2130, 1440], "thing": "BED", "tape": "NOW A WARDROBE.", "roast": "Half of this is still on hangers. You got as far as the hanger, looked at the rail, and thought: no, the bed.", "habit": "Stopping one step before put away", "guilt": 2 },
+      { "view": 0, "box": [1528, 389, 1840, 832], "thing": "CLOSET", "tape": "NEVER MET THE CLOTHES.", "roast": "Everything you own has a clear view of the closet. I'm not sure any of it has been inside.", "habit": "Leaving storage empty and floors full", "guilt": 3 },
+      { "view": 0, "box": [1905, 625, 2080, 820], "thing": "SUITCASE", "tape": "PACKED FOR NOWHERE.", "roast": "Loaded up, stood near the door, and now holding up a basket and a second bag. It has been ready to leave longer than you have.", "habit": "Unpacking in stages, the last stage being never", "guilt": 1 },
+      { "view": 0, "box": [2185, 1300, 2760, 1622], "thing": "LAUNDRY BASKET", "tape": "CLEAN OR DIRTY? YES.", "roast": "I looked at it for a while and I couldn't tell you which. I don't think you could either.", "habit": "Running one basket for two jobs", "guilt": 2 },
+      { "view": 0, "box": [2705, 1142, 2965, 1437], "thing": "VACUUM", "tape": "TRAPPED. SEND HELP.", "roast": "It came here to do a job. Now it's wedged behind a laundry basket with its hose in the air, like somebody waving from a lifeboat.", "habit": "Burying the one thing that could fix this", "guilt": 3 },
+      { "view": 0, "box": [2776, 920, 3020, 1135], "thing": "SHOPPING BAG", "tape": "GETS ITS OWN SPOTLIGHT.", "roast": "Everything else is in a heap. The shopping bag gets a wall to lean on and the only patch of sun in the room.", "habit": "Keeping the bag because it was a nice bag", "guilt": 1 },
+      { "view": 0, "box": [3195, 775, 3600, 1085], "thing": "MONITOR", "tape": "HEAVIER THAN THE DESK.", "roast": "There's a book about Windows Me right beside it. So that's one of you still believing in the comeback.", "habit": "Keeping old tech in case the past calls back", "guilt": 1 }
+    ],
+    "verdict": "Owns a closet, a vacuum and a book on feng shui. Has met none of them.",
+    "alibi": "The complete Shakespeare is on top of the book pile, not under it. Whatever else is going on in here, somebody reads.",
+    "plan": [
+      { "do": "Free the vacuum and stand it by the door", "minutes": 3, "clears": [7] },
+      { "do": "Sniff the laundry basket, make a ruling, and wash the lot if you hesitate", "minutes": 5, "clears": [6] },
+      { "do": "Move everything on the bed that is already on a hanger into the closet", "minutes": 20, "clears": [3, 4] }
+    ]
+  }
+}

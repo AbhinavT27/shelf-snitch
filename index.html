@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shelf Snitch</title>
+<meta name="description" content="Film your room. It sticks labels on your stuff and tells on you.">
+<meta name="theme-color" content="#ffd21f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src blob: mediastream:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-at="home">
+<canvas id="stage" tabindex="0" aria-label="The room, with labels stuck on things. Drag to look around, or press a label to read more."></canvas>
+<div id="flash" aria-hidden="true"></div>
+
+<header>
+  <a id="mark" href="./" aria-label="Shelf Snitch"></a>
+  <nav>
+    <button type="button" id="about-open">How it works</button>
+    <button type="button" id="sound" aria-pressed="true">Sound on</button>
+  </nav>
+</header>
+
+<main>
+  <section class="panel" id="home">
+    <h1>Film your room. It tells on you.</h1>
+    <p>Pan the camera across your stuff. Shelf Snitch works out your habits and sticks a label on the evidence.</p>
+    <div class="row">
+      <button type="button" class="go" id="film">Film my room</button>
+      <button type="button" class="go second" id="open">Open a video or photos</button>
+    </div>
+    <button type="button" class="link" id="sample">Look around the sample room first</button>
+  </section>
+
+  <section class="panel" id="scan" hidden>
+    <h2 id="scan-title">Pan slowly across the room</h2>
+    <p id="scan-hint" role="status"></p>
+    <ol id="slots" aria-label="Pictures kept so far"></ol>
+    <div class="row">
+      <button type="button" class="go" id="scan-done" disabled>That's the room</button>
+      <button type="button" class="link" id="scan-stop">Cancel</button>
+    </div>
+  </section>
+
+  <section class="panel" id="busy" hidden>
+    <h2 id="busy-title">Having a good look</h2>
+    <p id="busy-line" role="status"></p>
+    <button type="button" class="link" id="busy-stop">Stop</button>
+  </section>
+
+  <section class="panel" id="look" hidden>
+    <div id="look-all">
+      <h2 id="look-title"></h2>
+      <p id="look-line"></p>
+    </div>
+    <div id="look-one" hidden aria-live="polite">
+      <h2 id="one-thing" tabindex="-1"></h2>
+      <p id="one-roast"></p>
+      <p id="one-habit"></p>
+    </div>
+    <div class="row">
+      <button type="button" class="go" id="report-open">Read the report</button>
+      <button type="button" class="arrow" id="prev" aria-label="Previous thing"><svg viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+      <button type="button" class="arrow" id="next" aria-label="Next thing"><svg viewBox="0 0 20 20"><path d="m7.5 4 6 6-6 6"/></svg></button>
+      <button type="button" class="link" id="record">Record a video</button>
+      <button type="button" class="link" id="again">Do my room</button>
+    </div>
+  </section>
+</main>
+<button type="button" class="edge" id="edge-left" hidden></button>
+<button type="button" class="edge" id="edge-right" hidden></button>
+
+<article id="report" hidden aria-label="The report">
+  <div class="sheet">
+    <button type="button" class="link" id="report-close">Back to the room</button>
+    <h1 id="verdict" tabindex="-1"></h1>
+    <p id="person" hidden>There was a person in view. I don't snitch on people, only on stuff.</p>
+    <div class="cols">
+      <ol id="things"></ol>
+      <aside>
+        <h2>Three jobs, and I say nothing</h2>
+        <ol id="plan"></ol>
+        <h2>In your defence</h2>
+        <p id="alibi"></p>
+        <div class="row">
+          <button type="button" class="go" id="save-card">Save as a picture</button>
+          <button type="button" class="link" id="save-file">Save the report</button>
+        </div>
+        <p id="fine" class="small"></p>
+      </aside>
+    </div>
+  </div>
+</article>
+
+<div id="drop" hidden>Drop it here</div>
+<input id="file" type="file" accept="image/*,video/*,.json" multiple hidden>
+
+<dialog id="check" aria-labelledby="check-title">
+  <div class="body">
+    <h2 id="check-title" tabindex="-1" autofocus>These pictures go to Anthropic</h2>
+    <p>Opus 5.6 looks at them with your own API key, and it is billed to your account. Nothing else leaves this computer.</p>
+    <p class="small">Something in there you'd rather keep to yourself? Drag over it to cover it up, or take the picture out.</p>
+    <ul id="sheet"></ul>
+    <div class="row">
+      <button type="button" class="go" id="check-go">Tell on me</button>
+      <button type="button" class="link" id="check-stop">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="needs" aria-labelledby="needs-title">
+  <div class="body">
+    <div data-for="no-key">
+      <h2 id="needs-title">Your own room needs an API key</h2>
+      <p>The key goes in a file on your computer, never in this page. The sample room works without one.</p>
+      <ol>
+        <li>Get a key from the <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>.</li>
+        <li>In the project folder, copy <code>.env.example</code> to a new file called <code>.env</code>.</li>
+        <li>Open <code>.env</code>, put your key in place of <code>your-api-key-here</code>, and save.</li>
+      </ol>
+      <p class="small">Then press Try again. Never share or upload the .env file.</p>
+    </div>
+    <div data-for="no-install">
+      <h2>One setup step is missing</h2>
+      <p>Stop the program in your terminal with Ctrl+C, run these two lines in the project folder, and reload this page.</p>
+      <pre>npm install
+npm start</pre>
+    </div>
+    <div data-for="copy">
+      <h2>Start the program on your computer</h2>
+      <p>This page can't reach the small program that comes with it. In the project folder, run this and open the address it prints. The setup steps are in the README.</p>
+      <pre>npm start</pre>
+    </div>
+    <div class="row">
+      <button type="button" class="go" id="needs-again">Try again</button>
+      <button type="button" class="link" data-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="oops" aria-labelledby="oops-title">
+  <div class="body">
+    <h2 id="oops-title">That didn't work</h2>
+    <p id="oops-text"></p>
+    <div class="row"><button type="button" class="go" data-close>Close</button></div>
+  </div>
+</dialog>
+
+<dialog id="about" aria-labelledby="about-title">
+  <div class="body">
+    <h2 id="about-title">How it works</h2>
+    <p>While you pan, this page picks up to six sharp frames that cover the room. You see them before anything is sent. Then Opus 5.6 gets them once, in one request, and answers with boxes, labels and a report.</p>
+    <p>After that your camera is followed on this computer. Hundreds of small corners in every frame are compared with the pictures it judged, which is how a label knows where your mug is now. No video is sent anywhere.</p>
+    <h3>What it leaves alone</h3>
+    <p>It is told to roast stuff and habits, never people, and to skip anything private, such as medicine, letters and screens. It can still slip up, so look at the pictures before you send them.</p>
+    <h3>Your key</h3>
+    <p>The key sits in a file on your computer. Only the small program there reads it. This page never sees it, and can only talk to that program.</p>
+    <h3>The sample room</h3>
+    <p>The photo is <a href="https://commons.wikimedia.org/wiki/File:A_Very_Messy_Room.jpg" target="_blank" rel="noopener">A Very Messy Room</a> by nate bolt, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>. Its labels were written by Claude while this project was being built, following the same instructions your pictures get.</p>
+    <div class="row"><button type="button" class="go" data-close>Close</button></div>
+  </div>
+</dialog>
+<noscript>This page needs JavaScript.</noscript>
+<p id="slow">Nothing here? This page has to be opened through its own small program. Run <code>npm start</code> in the project folder.</p>
+</body>
+</html>
